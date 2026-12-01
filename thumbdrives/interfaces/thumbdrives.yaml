@@ -10,6 +10,7 @@ flash:
   part: W25Q32JVSSIQ
   lcsc: C82307
   mode: spi
+  controller: software_gpio
   pins:
     CLK: { module_pad: 2, gpio: 0 }
     MOSI_DI: { module_pad: 3, gpio: 1 }
@@ -21,6 +22,8 @@ tests:
   - name: enumerate_usb
     expect: "VID 0x1209 PID 0x001A"
   - name: spi_jedec_id
-    status: follow_up
+    expect: "EF 40 16"
+    pass_led: heartbeat
+    fail_led: steady_on
   - name: msc_read_verify
     status: follow_up
