@@ -8,7 +8,7 @@
 | IDE | **Wrap** | PATA carrier + enclosure |
 | SCSI | **Wrap** | SCSI carrier + enclosure |
 | SATA | **Wrap** | SATA carrier + enclosure (this PR) |
-| Squirrel-ROM | TBD | Options in variant design note — needs Sarah/Eric |
-| Squirrel-Floppy | TBD | Emulator board vs donor drive — needs Sarah/Eric |
+| Squirrel-ROM | TBD | [Optical enclosure vs. parallel ROM cartridge](../squirrel-rom/README.md) |
+| Squirrel-Floppy | TBD | [Physical drive vs. flash-backed emulator](../squirrel-floppy/README.md) |
 
 See research plan C2 on [#49](https://github.com/squirelworks/international-squirrel-machines/issues/49).
