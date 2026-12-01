@@ -1,6 +1,6 @@
 # ISM Thumb Drives
 
-USB-MSC stick board wrapping commodity SPI NOR flash. Original International Squirrel Machines design.
+USB stick board wrapping commodity SPI NOR flash. The firmware currently provides USB bring-up and a flash startup check; USB mass storage is tracked in #225. Original International Squirrel Machines design.
 
 Generate: `python3 scripts/build_thumbdrives.py` — **ERC 0 / DRC 0**.
 
@@ -36,7 +36,7 @@ VID/PID **0x1209 / 0x001A**.
 
 ## Steve interface
 
-See `interfaces/thumbdrives.yaml`. Activity LED heartbeat until MSC lands.
+See `interfaces/thumbdrives.yaml`. At boot the firmware reads the W25Q32JV JEDEC ID. A short pulse each second means the expected ID (`EF 40 16`) was read. A steady LED means the check failed. USB bring-up continues in either case.
 
 ## Related
 
