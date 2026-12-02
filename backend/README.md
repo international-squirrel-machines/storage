@@ -4,8 +4,8 @@ Squirrel-ROM and Squirrel-Floppy expose the same logical block interface. A call
 
 | Adapter | Logical view | Write policy |
 |---|---|---|
-| OpticalMedia | 2,048-byte cooked data sectors | Read-only. Audio, raw sectors and session selection are outside the block view. |
-| RomCartridge | Programmed ROM. The adapter selects the block size, defaulting to 512 bytes in the reference. | Read-only. Programming the cartridge is outside the block view. |
+| OpticalMedia / FileOpticalMedia | 2,048-byte cooked data sectors | Read-only. Audio, raw sectors and session selection are outside the block view. |
+| RomCartridge / FileRomCartridge | Programmed ROM. The adapter selects the block size, defaulting to 512 bytes in the reference. | Read-only. Programming the cartridge is outside the block view. |
 | PhysicalFloppy | 512-byte logical sectors in the reference. The future adapter maps geometry and media changes. | Writable when the mounted disk allows it. A physical write-protect signal belongs in the future adapter. |
 | FlashFloppy / FileFlashFloppy | One selected raw floppy image exposed as 512-byte logical sectors. | Writable when the selected image allows it. FileFlashFloppy commits buffered writes to a host image file. |
 
@@ -35,6 +35,12 @@ From the repository root, run the host conformance tests with Python 3.10 or lat
 ```sh
 python -m unittest discover -s storage/backend -v
 ```
+
+## Read-only optical and ROM images
+
+`FileOpticalMedia` selects an image of cooked 2,048-byte optical data sectors. `FileRomCartridge` selects an already programmed ROM image with 512-byte blocks by default or an explicitly supplied logical block size. In both cases `select_image(path)` snapshots the file. Select it again to see external changes. `eject(generation)` removes the mounted snapshot.
+
+An image must be a nonempty regular file containing whole logical blocks. Empty or misaligned images report `invalid_argument`. Missing or unreadable images report `io_error`. A failed selection leaves the mounted image and its generation intact. Selection checks geometry only. Both adapters report read-only media and no persistence capability. A valid write reports `read_only`, and flush validates the generation without touching the backing file.
 
 ## File-backed flash-floppy images
 

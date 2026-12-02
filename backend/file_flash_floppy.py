@@ -7,6 +7,7 @@ import stat
 from tempfile import NamedTemporaryFile
 
 from storage.backend.block_media import Capabilities, ErrorCode, FlashFloppy, Media, MediaError
+from storage.backend.image_file import load_block_image
 
 
 class FileFlashFloppy:
@@ -29,17 +30,7 @@ class FileFlashFloppy:
         self._require_clean()
         if type(write_protected) is not bool:
             raise MediaError(ErrorCode.INVALID_ARGUMENT, "write protection must be a boolean")
-        try:
-            resolved = Path(path).resolve(strict=True)
-            if not stat.S_ISREG(resolved.stat().st_mode):
-                raise MediaError(ErrorCode.INVALID_ARGUMENT, "image must be a regular file")
-            image = resolved.read_bytes()
-        except (TypeError, ValueError) as error:
-            raise MediaError(ErrorCode.INVALID_ARGUMENT, "invalid image path") from error
-        except (OSError, RuntimeError) as error:
-            raise MediaError(ErrorCode.IO_ERROR, f"cannot open image: {error}") from error
-        if not image or len(image) % self.capabilities.block_size:
-            raise MediaError(ErrorCode.INVALID_ARGUMENT, "image must contain whole floppy blocks")
+        resolved, image = load_block_image(path, self.capabilities.block_size)
 
         current = self.media()
         if current is not None:
