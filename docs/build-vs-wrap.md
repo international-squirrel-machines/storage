@@ -8,7 +8,7 @@
 | IDE | **Wrap** | PATA carrier + enclosure |
 | SCSI | **Wrap** | SCSI carrier + enclosure |
 | SATA | **Wrap** | SATA carrier + enclosure (this PR) |
-| Squirrel-ROM | TBD | [Optical enclosure vs. parallel ROM cartridge](../squirrel-rom/README.md) |
-| Squirrel-Floppy | TBD | [Physical drive vs. flash-backed emulator](../squirrel-floppy/README.md) |
+| Squirrel-ROM | **Both variants** | [Optical media and ROM cartridge adapters](../squirrel-rom/README.md) |
+| Squirrel-Floppy | **Both variants** | [Physical floppy and flash-backed emulation adapters](../squirrel-floppy/README.md) |
 
 See research plan C2 on [#49](https://github.com/squirelworks/international-squirrel-machines/issues/49).
