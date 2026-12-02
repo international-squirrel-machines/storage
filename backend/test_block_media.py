@@ -2,7 +2,7 @@
 
 import unittest
 
-from block_media import (
+from storage.backend.block_media import (
     BlockMedia, ErrorCode, FlashFloppy, MediaError, OpticalMedia, PhysicalFloppy, RomCartridge,
 )
 
@@ -69,7 +69,7 @@ class BlockMediaConformance(unittest.TestCase):
                 self.assertEqual(device.read(media.generation, 1, 1), second)
                 self.assertFalse(adapter.capabilities.supports_write)
                 self.assertFalse(media.writable)
-                self.assert_code(ErrorCode.READ_ONLY, device.write, media.generation, 0, block)
+                self.assert_code(ErrorCode.READ_ONLY, device.write, media.generation, 0, second)
                 device.flush(media.generation)
                 self.assertEqual(device.read(media.generation, 0, 2), block + second)
 

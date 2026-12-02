@@ -13,6 +13,7 @@ class ErrorCode(str, Enum):
     OUT_OF_RANGE = "out_of_range"
     READ_ONLY = "read_only"
     IO_ERROR = "io_error"
+    DIRTY_MEDIA = "dirty_media"
 
 
 class MediaError(Exception):

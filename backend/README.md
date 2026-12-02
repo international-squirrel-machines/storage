@@ -7,7 +7,7 @@ Squirrel-ROM and Squirrel-Floppy expose the same logical block interface. A call
 | OpticalMedia | 2,048-byte cooked data sectors | Read-only. Audio, raw sectors and session selection are outside the block view. |
 | RomCartridge | Programmed ROM. The adapter selects the block size, defaulting to 512 bytes in the reference. | Read-only. Programming the cartridge is outside the block view. |
 | PhysicalFloppy | 512-byte logical sectors in the reference. The future adapter maps geometry and media changes. | Writable when the mounted disk allows it. A physical write-protect signal belongs in the future adapter. |
-| FlashFloppy | One selected floppy image, exposed as 512-byte logical sectors in the reference. | Writable when the selected image allows it. A future flash adapter owns image selection and durable flush. |
+| FlashFloppy / FileFlashFloppy | One selected raw floppy image exposed as 512-byte logical sectors. | Writable when the selected image allows it. FileFlashFloppy commits buffered writes to a host image file. |
 
 ## Capabilities and lifecycle
 
@@ -27,7 +27,8 @@ Squirrel-ROM and Squirrel-Floppy expose the same logical block interface. A call
 | `invalid_argument` | The generation, block coordinates, protection flag or byte alignment is invalid. |
 | `out_of_range` | A well-formed block request exceeds capacity. |
 | `read_only` | A valid write targets media with writes disabled. |
-| `io_error` | An underlying transport failed. Reserved for real adapters. |
+| `io_error` | The backing store or transport failed. |
+| `dirty_media` | Pending file-image writes must be flushed before selecting or ejecting media. |
 
 From the repository root, run the host conformance tests with Python 3.10 or later.
 
@@ -35,8 +36,10 @@ From the repository root, run the host conformance tests with Python 3.10 or lat
 python -m unittest discover -s storage/backend -v
 ```
 
-## Next host increment
+## File-backed flash-floppy images
 
-Add a file-backed FlashFloppy image adapter with the same 512-byte geometry and generation rules. Keep image selection on the adapter and keep callers on `BlockMedia`. Buffer writes until flush and leave the image selected if flush fails. Document the file update and interruption guarantees, and require exclusive access to mounted images for the initial version. Report host filesystem failures as `io_error`. A failed selection must preserve the previous image and generation.
+`FileFlashFloppy.select_image(path, write_protected=False)` selects an existing, nonempty raw image whose size is a multiple of 512 bytes. A clean selection can be replaced directly. A failed selection preserves the previous media and generation. Relative paths and symlinks are resolved at selection, and writes target the resolved regular file. The caller must have exclusive access to the image and its directory entry while it is mounted.
 
-Extend the reusable block-I/O cases with a file fixture. Verify that a fresh adapter sees the changed blocks after a successful flush, write protection prevents changes, a malformed replacement preserves the current mount, and an injected write or sync failure is reported to the caller. This increment needs only host files.
+Writes update the in-memory image. Until `flush(generation)` succeeds, the adapter refuses to eject or select another image, including the same path. A dirty flush writes a same-directory temporary file, preserves the original mode bits where supported, synchronizes the temporary file, and replaces the image. An I/O failure before replacement leaves the selected image and buffered changes available for retry. Clean and read-only flushes leave the file untouched.
+
+Successful flush makes the data available to a fresh opener. The adapter does not synchronize the parent directory or promise recovery from power loss. Filesystem metadata beyond mode bits is outside this contract.
