@@ -44,7 +44,7 @@ jobs:
         if: matrix.output == 'cad'
         with:
           repository: international-squirrel-machines/ism-hardware-build-tools
-          ref: b306162738b3a72ff9fc6a0c042bec448aa033f3
+          ref: 367e583c6a20b31b7a49add4a99ea68e85aeb1cc
           path: .deps/build-tools
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -62,25 +62,28 @@ jobs:
           path: .deps/pico-sdk
           submodules: recursive
           persist-credentials: false
-      - name: Install KiCad 8 and its libraries
+      - name: Reproduce CAD in pinned KiCad 8.0.9
         if: matrix.output == 'cad'
+        env:
+          KICAD_IMAGE: kicad/kicad@sha256:5716d82aa247abdbe512650eb4e8fce5a4031cbbef0a2c8df83208a69fef87b2
         run: |
-          sudo add-apt-repository -y ppa:kicad/kicad-8.0-releases
-          for attempt in 1 2 3 4 5; do
-            if sudo apt-get -o Acquire::Retries=3 update &&
-                sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-                  kicad kicad-symbols kicad-footprints python3-wxgtk4.0; then
-              break
-            fi
-            if (( attempt == 5 )); then
-              echo "::error::Could not install the KiCad 8 source CI toolchain"
-              exit 1
-            fi
-            sleep "$((attempt * 8))"
-          done
-          mkdir -p "$HOME/.config/kicad/8.0"
-          cp /usr/share/kicad/template/{sym-lib-table,fp-lib-table} "$HOME/.config/kicad/8.0/"
-          kicad-cli version | tee /dev/stderr | grep -q '^8\.'
+          docker run --rm --network none --user 0:0 \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/workspace" \
+            --workdir /workspace --entrypoint /bin/bash "$KICAD_IMAGE" -ec '
+              git config --global --add safe.directory /workspace
+              git config --global --add safe.directory /workspace/.deps/source
+              kicad-cli version | grep -E "^8\.0\.9"
+              mkdir -p "$HOME/.config/kicad/8.0"
+              cp /usr/share/kicad/template/{sym-lib-table,fp-lib-table} "$HOME/.config/kicad/8.0/"
+              /usr/bin/python3 -B .deps/build-tools/scripts/prepare_kicad_symbols.py /usr/share/kicad/symbols
+              status=0
+              for device in flash-cards ide nvme scsi thumbdrives; do
+                echo "::group::$device"
+                bash .github/check-storage-device.sh cad "$device" || status=1
+                echo "::endgroup::"
+              done
+              exit "$status"
+            '
       - name: Install the RP2040 toolchain
         if: matrix.output == 'firmware'
         run: |
@@ -94,7 +97,8 @@ jobs:
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends openscad
           openscad --version
-      - name: Compare device outputs
+      - name: Compare firmware and mechanical outputs
+        if: matrix.output != 'cad'
         env:
           PICO_SDK_PATH: ${{ github.workspace }}/.deps/pico-sdk
         run: |

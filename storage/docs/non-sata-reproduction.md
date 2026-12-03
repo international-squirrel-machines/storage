@@ -4,7 +4,7 @@ Flash Cards, IDE, NVMe, SCSI, and Thumbdrives were imported from [squirelworks/i
 
 In GitHub Actions, **Non-SATA storage device parity** records both checkout revisions and uploads both sets of results as `non-sata-storage-cad-parity`, `non-sata-storage-firmware-parity`, and `non-sata-storage-mechanical-parity`. Each job checks all five variants. The workflow pins the ISM hardware build tools, ISM KiCad library, and Pico SDK by exact commit.
 
-- CAD uses the device generator, KiCad 8 ERC and DRC, and the Gerber, drill, BOM, and placement exports.
+- CAD runs in the official KiCad 8.0.9 container pinned by digest. The shared build-tools helper normalizes stock symbol pin-token whitespace for both builds. The check runs each device generator, compares ERC and DRC reports, and verifies the Gerber, drill, BOM, and placement exports.
 - Firmware compares UF2 bytes from successive clean builds using the same paths and Pico SDK defaults.
 - Mechanical runs each existing OpenSCAD exporter and compares STL and STEP outputs. The original STEP exports are approximate scaffolds containing the origin point. The STL files contain the generated enclosure geometry.
 
