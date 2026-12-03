@@ -1,20 +1,15 @@
 # ISM Storage
 
-Range of storage devices for the ISM stack.
+This repository contains the [ISM storage devices and shared block-media backend](storage/README.md). The `storage/` directory preserves the Python import path `storage.backend` and the original device layout.
 
-## Variants
+## Host tests
 
-| Variant | Directory | Status |
-|---------|-----------|--------|
-| Flash cards | `storage/flash-cards/` | fab-ready reader · [#52](https://github.com/squirelworks/international-squirrel-machines/issues/52) |
-| Thumb drives | `storage/thumbdrives/` | fab-ready stick · [#53](https://github.com/squirelworks/international-squirrel-machines/issues/53) |
-| NVMe | `storage/nvme/` | fab-ready M.2 carrier · [#54](https://github.com/squirelworks/international-squirrel-machines/issues/54) |
-| IDE | `storage/ide/` | fab-ready PATA carrier · [#55](https://github.com/squirelworks/international-squirrel-machines/issues/55) |
-| SCSI | `storage/scsi/` | fab-ready carrier · [#56](https://github.com/squirelworks/international-squirrel-machines/issues/56) |
-| SATA | `storage/sata/` | fab-ready carrier (this PR) · [#57](https://github.com/squirelworks/international-squirrel-machines/issues/57) |
-| Squirrel-ROM | `storage/squirrel-rom/` | Host reference · [#58](https://github.com/squirelworks/international-squirrel-machines/issues/58) |
-| Squirrel-floppy | `storage/squirrel-floppy/` | Host reference · [#59](https://github.com/squirelworks/international-squirrel-machines/issues/59) |
+Run the storage backend tests with Python 3.10 or later.
 
-Squirrel-ROM and Squirrel-floppy share the [block-media backend](backend/README.md) across four adapters.
+```sh
+python -m unittest discover -s storage/backend -v
+```
 
-Docs: `docs/build-vs-wrap.md`, `docs/spec-access.md`. Umbrella [#49](https://github.com/squirelworks/international-squirrel-machines/issues/49).
+GitHub Actions runs these tests for backend changes. The check covers host conformance only. KiCad regeneration and board validation still depend on the original repository's shared `common/kicad` libraries, `scripts/ism_hw` tooling, and device generators. Firmware cross-builds and physical device validation remain separate.
+
+Earlier issues and pull requests are in the [original ISM repository](https://github.com/squirelworks/international-squirrel-machines).

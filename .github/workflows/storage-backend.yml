@@ -1,0 +1,26 @@
+name: Storage backend
+
+on:
+  pull_request:
+    paths:
+      - 'storage/backend/**'
+      - '.github/workflows/storage-backend.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'storage/backend/**'
+      - '.github/workflows/storage-backend.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  host-conformance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run storage backend conformance
+        run: python3 -m unittest discover -s storage/backend -v
