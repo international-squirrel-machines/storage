@@ -41,10 +41,10 @@ jobs:
             common/kicad
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        if: matrix.output == 'cad'
+        if: matrix.output != 'firmware'
         with:
           repository: international-squirrel-machines/ism-hardware-build-tools
-          ref: f15410ad648168ad31aaffbebaf7378b4bb1dd1f
+          ref: cf237e4fbd8536b27fb758d7e5fcc7f42bb33cb6
           path: .deps/build-tools
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
