@@ -2,7 +2,9 @@
 
 SATA carrier for commodity drives. Original International Squirrel Machines design.
 
-Generate: `python3 scripts/build_sata.py` — **ERC 0 / DRC 0**.
+The [SATA parity workflow](../../.github/workflows/sata-device-parity.yml) checks firmware, CAD and fabrication exports, and shell outputs separately. It builds the archived source and this checkout with the same toolchain and uploads both sets of outputs.
+
+The carrier owns the SATA7 [symbol](kicad/SATA.kicad_sym), [footprint](kicad/SATA.pretty/ISM_SATA7.kicad_mod), and [generator](scripts/build_sata.py). The RP2040 module still comes from the pinned ISM KiCad library. The workflow records the exact shared library, build helper, Pico SDK, and KiCad container revisions. CAD comparison allows for the project-local SATA library name and generated metadata. Mechanical comparison allows STL facet ordering differences. The source STEP exports are placeholders.
 
 ## Layout
 
@@ -16,7 +18,7 @@ Generate: `python3 scripts/build_sata.py` — **ERC 0 / DRC 0**.
 
 ## Fab ordering
 
-1. `python3 scripts/build_sata.py`
+1. `/usr/bin/python3 storage/sata/scripts/build_sata.py`
 2. Upload `storage/sata/fab/ism-sata-gerbers.zip`
 3. SMT: CPL + `BOM.csv`
 4. `cd storage/sata/shell && ./export.sh`
