@@ -1,10 +1,12 @@
 """Compare KiCad and fabrication output from matching clean builds."""
 
 import json
-import re
 import sys
 from pathlib import Path
 from zipfile import ZipFile
+
+from kicad_gerber_geometry import geometry
+from kicad_pcb_order import canonical_board
 
 
 def fabrication_contents(path):
@@ -15,7 +17,9 @@ def fabrication_contents(path):
     assert any(name.endswith(".drl") and data.startswith(b"M48") for name, data in members.items())
     normalized = {}
     for name, data in members.items():
-        if name.endswith(".gbrjob"):
+        if data.rstrip().endswith(b"M02*"):
+            normalized[name] = geometry(data)
+        elif name.endswith(".gbrjob"):
             job = json.loads(data)
             job.get("Header", {}).pop("CreationDate", None)
             normalized[name] = job
@@ -33,8 +37,7 @@ def comparable(path):
     if suffix == ".zip":
         return fabrication_contents(path)
     if suffix == ".kicad_pcb":
-        # KiCad assigns random UUIDs to otherwise identical generated objects.
-        return re.sub(r'(?m)^\s*\(uuid "[0-9a-f-]+"\)\n', "", path.read_text())
+        return canonical_board(path.read_text())
     if suffix == ".rpt":
         report = path.read_text()
         assert report.strip(), path
