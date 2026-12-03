@@ -61,7 +61,7 @@ case "$mode" in
     ln -sfn "$root/common" "$root/.deps/build-tools/common"
     build_cad "$source" "$source/scripts" scripts/build_sata.py "$artifacts/source"
     build_cad "$root" "$root/.deps/build-tools/scripts" storage/sata/scripts/build_sata.py "$artifacts/destination"
-    /usr/bin/python3 "$root/storage/sata/scripts/compare-parity.py" cad "$board" \
+    PYTHONPATH="$root/.deps/build-tools/scripts" /usr/bin/python3 "$root/storage/sata/scripts/compare-parity.py" cad "$board" \
       "$artifacts/source" "$artifacts/destination"
     ;;
   firmware)

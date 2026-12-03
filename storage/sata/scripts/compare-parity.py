@@ -8,6 +8,8 @@ from zipfile import ZipFile
 
 
 def fabrication_contents(path):
+    from kicad_gerber_geometry import geometry
+
     with ZipFile(path) as archive:
         assert archive.testzip() is None, path
         members = {name: archive.read(name) for name in archive.namelist()}
@@ -19,6 +21,8 @@ def fabrication_contents(path):
             job = json.loads(data)
             job.get("Header", {}).pop("CreationDate", None)
             normalized[name] = job
+        elif data.rstrip().endswith(b"M02*"):
+            normalized[name] = geometry(data)
         else:
             normalized[name] = [
                 line for line in data.splitlines()
@@ -33,8 +37,9 @@ def comparable(path):
     if suffix == ".zip":
         return fabrication_contents(path)
     if suffix == ".kicad_pcb":
-        # KiCad assigns random UUIDs to otherwise identical generated objects.
-        return re.sub(r'(?m)^\s*\(uuid "[0-9a-f-]+"\)\n', "", path.read_text())
+        from kicad_pcb_order import canonical_board
+
+        return canonical_board(path.read_text(encoding="utf-8"))
     if suffix == ".rpt":
         report = path.read_text()
         assert report.strip(), path
