@@ -10,6 +10,7 @@ socket:
   connector: J2
   footprint: Hirose_DM3AT-SF-PEJM5
   mode: spi
+  firmware_transport: detect_only
   pins:
     CLK: { module_pad: 2, gpio: 0 }
     MOSI_CMD: { module_pad: 3, gpio: 1 }
