@@ -82,7 +82,8 @@ case "$mode" in
     build_mechanical "$source/storage/$device" "$artifacts/source"
     build_mechanical "$root/storage/$device" "$artifacts/destination"
     for part in "${parts[@]}"; do
-      cmp "$artifacts/source/$part.stl" "$artifacts/destination/$part.stl"
+      /usr/bin/python3 -B "$root/.deps/build-tools/scripts/compare_openscad_stl.py" \
+        "$artifacts/source/$part.stl" "$artifacts/destination/$part.stl"
       cmp "$artifacts/source/$part.step" "$artifacts/destination/$part.step"
     done
     ;;
