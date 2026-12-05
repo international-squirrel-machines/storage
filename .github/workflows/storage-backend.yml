@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - 'storage/backend/**'
+      - 'storage/__init__.py'
       - '.github/workflows/storage-backend.yml'
   push:
     branches: [main]
     paths:
       - 'storage/backend/**'
+      - 'storage/__init__.py'
       - '.github/workflows/storage-backend.yml'
 
 permissions:

@@ -44,14 +44,14 @@ jobs:
         if: matrix.output != 'firmware'
         with:
           repository: international-squirrel-machines/ism-hardware-build-tools
-          ref: cf237e4fbd8536b27fb758d7e5fcc7f42bb33cb6
+          ref: 3b97d05f6cf80709f677e56f173c223b32064c65
           path: .deps/build-tools
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: matrix.output == 'cad'
         with:
           repository: international-squirrel-machines/ism-kicad-library
-          ref: c09acb1486e86010893a5bd4de3c2aac1ee1a7aa
+          ref: 75ca79338607d014f96ca0aa0fdbeac130050ae1
           path: .deps/library
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -75,7 +75,9 @@ jobs:
               kicad-cli version | grep -E "^8\.0\.9"
               mkdir -p "$HOME/.config/kicad/8.0"
               cp /usr/share/kicad/template/{sym-lib-table,fp-lib-table} "$HOME/.config/kicad/8.0/"
-              /usr/bin/python3 -B .deps/build-tools/scripts/prepare_kicad_symbols.py /usr/share/kicad/symbols
+              ln -sfn /workspace/.deps/library /workspace/common
+              ln -sfn /workspace/.deps/build-tools /workspace/scripts
+              /usr/bin/python3 -B scripts/prepare_kicad_symbols.py /usr/share/kicad/symbols
               status=0
               for device in flash-cards ide nvme scsi thumbdrives; do
                 echo "::group::$device"
