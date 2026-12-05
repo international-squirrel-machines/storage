@@ -65,8 +65,9 @@ build_mechanical() {
 
 case "$mode" in
   cad)
-    ln -sfn "$root/.deps/library" "$root/common"
-    ln -sfn "$root/.deps/build-tools" "$root/scripts"
+    # scripts/ and common/ are pinned checkouts (ism_hw REPO_ROOT = parents[2]).
+    test -d "$root/scripts/ism_hw"
+    test -d "$root/common/kicad"
     build_cad "$source" "$source/scripts" \
       "$source/scripts/$generator" "$source/storage/$device" "$artifacts/source"
     build_cad "$root" "$root/scripts" \
@@ -82,7 +83,7 @@ case "$mode" in
   mechanical)
     build_mechanical "$source/storage/$device" "$artifacts/source"
     build_mechanical "$root/$device" "$artifacts/destination"
-    ln -sfn "$root/.deps/build-tools" "$root/scripts"
+    test -f "$root/scripts/compare_openscad_stl.py"
     for part in "${parts[@]}"; do
       /usr/bin/python3 -B "$root/scripts/compare_openscad_stl.py" \
         "$artifacts/source/$part.stl" "$artifacts/destination/$part.stl"

@@ -15,11 +15,11 @@ Range of storage devices for the ISM stack. Device trees (`kicad/`, `fab/`, `fir
 | Squirrel-ROM | [`squirrel-rom/`](squirrel-rom/) | Host reference · [#58](https://github.com/squirelworks/international-squirrel-machines/issues/58) |
 | Squirrel-floppy | [`squirrel-floppy/`](squirrel-floppy/) | Host reference · [#59](https://github.com/squirelworks/international-squirrel-machines/issues/59) |
 
-Regenerate a board with its device generator after pinning shared deps as `common/` (ism-kicad-library) and `scripts/` (ism-hardware-build-tools), for example:
+Regenerate a board with its device generator after checking out shared deps at `common/` (ism-kicad-library) and `scripts/` (ism-hardware-build-tools) so `ism_hw` resolves `REPO_ROOT` correctly, for example:
 
 ```sh
-ln -sfn /path/to/ism-kicad-library common
-ln -sfn /path/to/ism-hardware-build-tools scripts
+git clone https://github.com/international-squirrel-machines/ism-kicad-library common
+git clone https://github.com/international-squirrel-machines/ism-hardware-build-tools scripts
 PYTHONPATH=scripts python3 sata/scripts/build_sata.py
 ```
 
