@@ -3,9 +3,9 @@ name: SATA carrier parity
 on:
   push:
     branches: [main]
-    paths: ['storage/sata/**', '.github/workflows/sata-device-parity.yml']
+    paths: ['sata/**', '.github/workflows/sata-device-parity.yml']
   pull_request:
-    paths: ['storage/sata/**', '.github/workflows/sata-device-parity.yml']
+    paths: ['sata/**', '.github/workflows/sata-device-parity.yml']
   workflow_dispatch:
 
 permissions:
@@ -44,15 +44,15 @@ jobs:
         if: matrix.output == 'cad'
         with:
           repository: international-squirrel-machines/ism-hardware-build-tools
-          ref: f15410ad648168ad31aaffbebaf7378b4bb1dd1f
-          path: .deps/build-tools
+          ref: 3b97d05f6cf80709f677e56f173c223b32064c65
+          path: scripts
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: matrix.output == 'cad'
         with:
           repository: international-squirrel-machines/ism-kicad-library
-          ref: c09acb1486e86010893a5bd4de3c2aac1ee1a7aa
-          path: .deps/library
+          ref: 75ca79338607d014f96ca0aa0fdbeac130050ae1
+          path: common
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         if: matrix.output == 'firmware'
@@ -75,8 +75,8 @@ jobs:
               kicad-cli version | grep -E "^8\.0\.9"
               mkdir -p "$HOME/.config/kicad/8.0"
               cp /usr/share/kicad/template/{sym-lib-table,fp-lib-table} "$HOME/.config/kicad/8.0/"
-              /usr/bin/python3 -B .deps/build-tools/scripts/prepare_kicad_symbols.py /usr/share/kicad/symbols
-              bash storage/sata/scripts/check-parity.sh cad
+              /usr/bin/python3 -B scripts/prepare_kicad_symbols.py /usr/share/kicad/symbols
+              bash sata/scripts/check-parity.sh cad
             '
       - name: Install the RP2040 toolchain
         if: matrix.output == 'firmware'
@@ -96,7 +96,7 @@ jobs:
         env:
           PICO_SDK_PATH: ${{ github.workspace }}/.deps/pico-sdk
         run: |
-          bash storage/sata/scripts/check-parity.sh "${{ matrix.output }}"
+          bash sata/scripts/check-parity.sh "${{ matrix.output }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

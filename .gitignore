@@ -1,0 +1,6 @@
+/common
+/scripts
+/.deps/
+/artifacts/
+__pycache__/
+*.py[cod]
