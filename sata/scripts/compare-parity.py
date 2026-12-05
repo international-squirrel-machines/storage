@@ -59,7 +59,19 @@ def comparable(path):
     if suffix == ".kicad_sch":
         result = result.replace(b"SATA:ISM_SATA7", b"ISM:ISM_SATA7")
     if path.name in ("sym-lib-table", "fp-lib-table"):
-        result = b"\n".join(line for line in result.splitlines() if b'(lib (name "SATA")' not in line)
+        # Drop the project-local SATA library line and normalize the depth of
+        # ${KIPRJMOD}/…/common (monorepo storage/sata vs flattened sata/).
+        lines = []
+        for line in result.splitlines():
+            if b'(lib (name "SATA")' in line:
+                continue
+            line = re.sub(
+                rb"\$\{KIPRJMOD\}(?:/\.\.)+/common/",
+                b"${KIPRJMOD}/<repo>/common/",
+                line,
+            )
+            lines.append(line)
+        result = b"\n".join(lines)
     assert result, path
     return result
 
