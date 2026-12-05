@@ -7,4 +7,4 @@
 | `ism-scsi-cpl.csv` | Centroid / pick-and-place |
 
 Commodity **SCSI drive** is off-board. Data bus stubbed — USB–SCSI bridge is a follow-up.
-Regenerate with `python3 scsi/scripts/build_scsi.py`.
+Regenerate with `PYTHONPATH=scripts python3 scripts/build_scsi.py`.

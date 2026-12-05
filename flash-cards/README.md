@@ -2,7 +2,7 @@
 
 USB microSD reader/adapter for commodity flash cards. Original International Squirrel Machines design.
 
-Generate: `python3 flash-cards/scripts/build_flash_cards.py` — **ERC 0 / DRC 0**.
+Generate: `PYTHONPATH=scripts python3 scripts/build_flash_cards.py` — **ERC 0 / DRC 0**.
 
 ## Layout
 
@@ -15,7 +15,7 @@ Generate: `python3 flash-cards/scripts/build_flash_cards.py` — **ERC 0 / DRC 0
 
 ## Fab ordering
 
-1. `python3 flash-cards/scripts/build_flash_cards.py`
+1. `PYTHONPATH=scripts python3 scripts/build_flash_cards.py`
 2. Upload `flash-cards/fab/ism-flash-cards-gerbers.zip`
 3. SMT: CPL + `BOM.csv`
 4. `cd flash-cards/shell && ./export.sh`

@@ -271,7 +271,7 @@
     (symbol "ISM_SATA7" (pin_names (offset 1.016)) (in_bom yes) (on_board yes)
         (property "Reference" "J" (at 0 10.16 0) (effects (font (size 1.27 1.27))))
         (property "Value" "ISM_SATA7" (at 0 -10.16 0) (effects (font (size 1.27 1.27))))
-        (property "Footprint" "SATA:ISM_SATA7" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
+        (property "Footprint" "ISM:ISM_SATA7" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
         (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
         (property "ki_description" "ISM simplified SATA data connector (original; not vendor artwork copy)" (at 0 0 0) (effects (font (size 1.27 1.27)) hide))
         (symbol "ISM_SATA7_0_1"
@@ -1593,7 +1593,7 @@
     (uuid "10959ccf-0e74-b22a-dca6-a0360d1af1f1")
     (property "Reference" "J2" (at 317.500 187.960 0) (effects (font (size 1.27 1.27))))
     (property "Value" "SATA7" (at 317.500 193.040 0) (effects (font (size 1.27 1.27))))
-    (property "Footprint" "SATA:ISM_SATA7" (at 317.500 190.500 0) (effects (font (size 1.27 1.27)) hide))
+    (property "Footprint" "ISM:ISM_SATA7" (at 317.500 190.500 0) (effects (font (size 1.27 1.27)) hide))
     (property "Datasheet" "" (at 317.500 190.500 0) (effects (font (size 1.27 1.27)) hide))
     (property "MPN" "ISM-SATA7" (at 317.500 190.500 0) (effects (font (size 1.27 1.27)) hide))
     (property "Note" "Commodity SATA drive — wrap; A/B pairs stubbed" (at 317.500 190.500 0) (effects (font (size 1.27 1.27)) hide))

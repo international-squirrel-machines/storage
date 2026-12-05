@@ -2,7 +2,7 @@
 
 M.2 Key-M carrier for commodity NVMe SSDs. Original International Squirrel Machines design.
 
-Generate: `python3 nvme/scripts/build_nvme.py` — **ERC 0 / DRC 0**.
+Generate: `PYTHONPATH=scripts python3 scripts/build_nvme.py` — **ERC 0 / DRC 0**.
 
 ## Layout
 
@@ -16,7 +16,7 @@ Generate: `python3 nvme/scripts/build_nvme.py` — **ERC 0 / DRC 0**.
 
 ## Fab ordering
 
-1. `python3 nvme/scripts/build_nvme.py`
+1. `PYTHONPATH=scripts python3 scripts/build_nvme.py`
 2. Upload `nvme/fab/ism-nvme-gerbers.zip`
 3. SMT: CPL + `BOM.csv`
 4. `cd nvme/shell && ./export.sh`

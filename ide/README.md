@@ -2,7 +2,7 @@
 
 PATA/IDE carrier for commodity drives. Original International Squirrel Machines design.
 
-Generate: `python3 ide/scripts/build_ide.py` — **ERC 0 / DRC 0**.
+Generate: `PYTHONPATH=scripts python3 scripts/build_ide.py` — **ERC 0 / DRC 0**.
 
 ## Layout
 
@@ -16,7 +16,7 @@ Generate: `python3 ide/scripts/build_ide.py` — **ERC 0 / DRC 0**.
 
 ## Fab ordering
 
-1. `python3 ide/scripts/build_ide.py`
+1. `PYTHONPATH=scripts python3 scripts/build_ide.py`
 2. Upload `ide/fab/ism-ide-gerbers.zip`
 3. SMT: CPL + `BOM.csv`
 4. `cd ide/shell && ./export.sh`
