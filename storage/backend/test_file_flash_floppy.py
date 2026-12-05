@@ -46,7 +46,7 @@ class FileFlashFloppyTests(unittest.TestCase):
         malformed.write_bytes(b"partial")
         self.assert_code(ErrorCode.INVALID_ARGUMENT, self.adapter.select_image, malformed)
         self.assert_code(ErrorCode.IO_ERROR, self.adapter.select_image, self.directory / "missing.img")
-        with patch.object(Path, "read_bytes", side_effect=OSError("injected read failure")):
+        with patch("storage.backend.image_file._open_image", side_effect=OSError("injected open failure")):
             self.assert_code(ErrorCode.IO_ERROR, self.adapter.select_image, self.image)
         self.assertEqual(self.device.media().generation, self.token)
         self.assertEqual(self.device.read(self.token, 0, 2), self.original)
