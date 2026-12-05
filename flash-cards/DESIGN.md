@@ -6,4 +6,4 @@ microSD **reader/adapter** wrapping commodity media.
 - Printable reader shell + card-shell silhouette
 - Design note + Steve interface YAML
 
-Generator: `flash-cards/scripts/build_flash_cards.py`. Original ISM design.
+Generator: `scripts/build_flash_cards.py`. Original ISM design.

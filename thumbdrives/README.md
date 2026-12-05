@@ -2,7 +2,7 @@
 
 USB stick board wrapping commodity SPI NOR flash. The firmware currently provides USB bring-up and a flash startup check; USB mass storage is tracked in #225. Original International Squirrel Machines design.
 
-Generate: `python3 thumbdrives/scripts/build_thumbdrives.py` — **ERC 0 / DRC 0**.
+Generate: `PYTHONPATH=scripts python3 scripts/build_thumbdrives.py` — **ERC 0 / DRC 0**.
 
 ## Layout
 
@@ -15,7 +15,7 @@ Generate: `python3 thumbdrives/scripts/build_thumbdrives.py` — **ERC 0 / DRC 0
 
 ## Fab ordering
 
-1. `python3 thumbdrives/scripts/build_thumbdrives.py`
+1. `PYTHONPATH=scripts python3 scripts/build_thumbdrives.py`
 2. Upload `thumbdrives/fab/ism-thumbdrives-gerbers.zip`
 3. SMT: CPL + `BOM.csv`
 4. `cd thumbdrives/shell && ./export.sh`

@@ -22,18 +22,18 @@ module carrier() {
     // USB-C
     translate([wall + 40, -eps, wall + 2])
       cube([14, wall + 4, 7]);
-    // SATA data / drive bay opening
-    translate([wall + 55, wall + pcb_d - 1, wall + 2])
-      cube([30, wall + 3, 8]);
-    // Drive power header
-    translate([wall + 72, wall + pcb_d - 1, wall + 4])
-      cube([12, wall + 3, 6]);
+    // SATA data connector opening
+    translate([wall + 58, wall + pcb_d - 1, wall + 2])
+      cube([16, wall + 3, 6]);
+    // SATA power header
+    translate([wall + 76, wall + pcb_d - 1, wall + 3])
+      cube([10, wall + 3, 5]);
     for (p = mounts)
       translate([p[0] + wall, p[1] + wall, wall - eps])
         cylinder(h = 8 + 2 * eps, d = mount_d, $fn = 20);
     translate([wall + 4, wall + 4, wall - badge_depth])
       linear_extrude(height = badge_depth + eps)
-        text("ISM", size = 3.5, font = "Liberation Sans:style=Bold");
+        text("SATA", size = 3.5, font = "Liberation Sans:style=Bold");
   }
 }
 

@@ -23,17 +23,17 @@ module carrier() {
     translate([wall + 40, -eps, wall + 2])
       cube([14, wall + 4, 7]);
     // SCSI ribbon / drive bay opening
-    translate([wall + 55, wall + pcb_d - 1, wall + 2])
-      cube([30, wall + 3, 8]);
+    translate([wall + 48, wall + pcb_d - 1, wall + 2])
+      cube([38, wall + 3, 9]);
     // Drive power header
-    translate([wall + 72, wall + pcb_d - 1, wall + 4])
-      cube([12, wall + 3, 6]);
+    translate([wall + 70, wall + pcb_d - 1, wall + 4])
+      cube([14, wall + 3, 6]);
     for (p = mounts)
       translate([p[0] + wall, p[1] + wall, wall - eps])
         cylinder(h = 8 + 2 * eps, d = mount_d, $fn = 20);
     translate([wall + 4, wall + 4, wall - badge_depth])
       linear_extrude(height = badge_depth + eps)
-        text("ISM", size = 3.5, font = "Liberation Sans:style=Bold");
+        text("SCSI", size = 3.5, font = "Liberation Sans:style=Bold");
   }
 }
 

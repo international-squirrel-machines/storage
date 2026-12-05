@@ -33,7 +33,7 @@ module carrier() {
         cylinder(h = 8 + 2 * eps, d = mount_d, $fn = 20);
     translate([wall + 4, wall + 4, wall - badge_depth])
       linear_extrude(height = badge_depth + eps)
-        text("ISM", size = 3.5, font = "Liberation Sans:style=Bold");
+        text("IDE", size = 3.5, font = "Liberation Sans:style=Bold");
   }
 }
 

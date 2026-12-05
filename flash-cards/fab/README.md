@@ -6,4 +6,4 @@
 | `BOM.csv` | SMT BOM with LCSC where available |
 | `ism-flash-cards-cpl.csv` | Centroid / pick-and-place |
 
-Commodity **microSD media** is off-board. Regenerate with `python3 flash-cards/scripts/build_flash_cards.py`.
+Commodity **microSD media** is off-board. Regenerate with `PYTHONPATH=scripts python3 scripts/build_flash_cards.py`.
