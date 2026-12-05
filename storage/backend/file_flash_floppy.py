@@ -9,6 +9,8 @@ from tempfile import NamedTemporaryFile
 from storage.backend.block_media import Capabilities, ErrorCode, FlashFloppy, Media, MediaError
 from storage.backend.image_file import load_block_image
 
+FLUSH_CHUNK_BLOCKS = 128
+
 
 class FileFlashFloppy:
     """One exclusively managed raw image with buffered whole-block writes."""
@@ -59,13 +61,14 @@ class FileFlashFloppy:
         current = self.media()
         path = self._path
         assert current is not None and path is not None
-        payload = self._blocks.read(generation, 0, current.block_count)
         temporary = None
         try:
             mode = stat.S_IMODE(path.stat().st_mode)
             with NamedTemporaryFile(dir=path.parent, prefix=".ism-floppy-", delete=False) as output:
                 temporary = Path(output.name)
-                output.write(payload)
+                for lba in range(0, current.block_count, FLUSH_CHUNK_BLOCKS):
+                    count = min(FLUSH_CHUNK_BLOCKS, current.block_count - lba)
+                    output.write(self._blocks.read(generation, lba, count))
                 output.flush()
                 temporary.chmod(mode)
                 os.fsync(output.fileno())

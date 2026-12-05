@@ -48,13 +48,13 @@ class BlockMedia(Protocol):
 
 
 class MemoryAdapter:
-    """Synchronous reference transport. A mount copies the supplied image."""
+    """Synchronous reference transport with private buffers for writable media."""
 
     def __init__(self, variant: str, block_size: int, supports_write: bool):
         if type(block_size) is not int or block_size <= 0:
             raise MediaError(ErrorCode.INVALID_ARGUMENT, "block size must be a positive integer")
         self._capabilities = Capabilities(variant, block_size, supports_write, persistent=False)
-        self._image = bytearray()
+        self._image: bytes | bytearray = b""
         self._media: Media | None = None
         self._generation = 0
 
@@ -72,17 +72,17 @@ class MemoryAdapter:
         if (not isinstance(image, bytes) or not image or len(image) % block_size
                 or type(write_protected) is not bool):
             raise MediaError(ErrorCode.INVALID_ARGUMENT, "mount requires whole blocks and a boolean protection flag")
-        self._image = bytearray(image)
+        writable = self.capabilities.supports_write and not write_protected
+        self._image = bytearray(image) if writable else image
         self._generation += 1
-        self._media = Media(self._generation, len(image) // block_size,
-                            self.capabilities.supports_write and not write_protected)
+        self._media = Media(self._generation, len(image) // block_size, writable)
         return self._media
 
     def unmount(self, generation: int) -> bytes:
         self._current(generation)
         image = bytes(self._image)
         self._media = None
-        self._image.clear()
+        self._image = b""
         return image
 
     def _current(self, generation: int) -> Media:
@@ -114,6 +114,7 @@ class MemoryAdapter:
         span = self._span(media, lba, len(data) // size)
         if not media.writable:
             raise MediaError(ErrorCode.READ_ONLY, "mounted media is read-only")
+        assert isinstance(self._image, bytearray)
         self._image[span] = data
 
     def flush(self, generation: int) -> None:

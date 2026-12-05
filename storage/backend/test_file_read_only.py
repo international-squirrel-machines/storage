@@ -78,7 +78,7 @@ class ReadOnlyFileTests(unittest.TestCase):
                     self.assert_code(code, adapter.select_image, failed)
                     self.assertEqual(adapter.media(), media)
                     self.assertEqual(adapter.read(media.generation, 0, 2), original)
-                with patch.object(Path, "read_bytes", side_effect=OSError("injected read error")):
+                with patch("storage.backend.image_file._open_image", side_effect=OSError("injected open error")):
                     self.assert_code(ErrorCode.IO_ERROR, adapter.select_image, path)
                 self.assertEqual(adapter.media(), media)
                 self.assertEqual(adapter.read(media.generation, 0, 2), original)

@@ -40,7 +40,7 @@ python -m unittest discover -s storage/backend -v
 
 `FileOpticalMedia` selects an image of cooked 2,048-byte optical data sectors. `FileRomCartridge` selects an already programmed ROM image with 512-byte blocks by default or an explicitly supplied logical block size. In both cases `select_image(path)` snapshots the file. Select it again to see external changes. `eject(generation)` removes the mounted snapshot.
 
-An image must be a nonempty regular file containing whole logical blocks. Empty or misaligned images report `invalid_argument`. Missing or unreadable images report `io_error`. A failed selection leaves the mounted image and its generation intact. Selection checks geometry only. Both adapters report read-only media and no persistence capability. A valid write reports `read_only`, and flush validates the generation without touching the backing file.
+An image must be a nonempty regular file containing whole logical blocks. The host snapshot limit is 1 GiB for cooked optical images and 64 MiB for ROM cartridges, physical-floppy dumps, and flash-floppy images. Empty, misaligned, or oversized images report `invalid_argument`. Missing or unreadable images, or files whose size changes during the read, report `io_error`. A failed selection leaves the mounted image and its generation intact. Both adapters report read-only media and no persistence capability. A valid write reports `read_only`, and flush validates the generation without touching the backing file.
 
 ## File-backed flash-floppy images
 
