@@ -1,6 +1,6 @@
 # Non-SATA storage reproduction
 
-Flash Cards, IDE, NVMe, SCSI, and Thumbdrives were imported from [squirelworks/international-squirrel-machines at `98f5c515602d6a5f3428cb543b7c2596f46ca887`](https://github.com/squirelworks/international-squirrel-machines/tree/98f5c515602d6a5f3428cb543b7c2596f46ca887/storage). The destination `main` before these checks is `44e5010879326200b859105a4996c6f462c3ec9a`. All five tracked device subtrees matched the source before adding the generators and workflow.
+Flash Cards, IDE, NVMe, SCSI, and Thumbdrives were imported from [squirelworks/international-squirrel-machines at `1e7f6c93bb9fa88a6060b67d5cb8532861da5914`](https://github.com/squirelworks/international-squirrel-machines/tree/1e7f6c93bb9fa88a6060b67d5cb8532861da5914/storage). The destination `main` before these checks is `44e5010879326200b859105a4996c6f462c3ec9a`. All five tracked device subtrees matched the source before adding the generators and workflow.
 
 In GitHub Actions, **Non-SATA storage device parity** records both checkout revisions and uploads both sets of results as `non-sata-storage-cad-parity`, `non-sata-storage-firmware-parity`, and `non-sata-storage-mechanical-parity`. Each job checks all five variants. The workflow pins the ISM hardware build tools, ISM KiCad library, and Pico SDK by exact commit.
 
