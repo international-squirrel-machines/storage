@@ -21,9 +21,9 @@ Pin shared deps at the repository root so `ism_hw` resolves `REPO_ROOT` correctl
 
 ```sh
 git clone https://github.com/international-squirrel-machines/ism-kicad-library common
-git -C common checkout 75ca79338607d014f96ca0aa0fdbeac130050ae1
+git -C common checkout 03ef1296e7b5082cb1ba091fed146666599f1cbb
 git clone https://github.com/international-squirrel-machines/ism-hardware-build-tools scripts
-git -C scripts checkout 216a0a96ed203a681fcf0889f58972a7cb231aa1
+git -C scripts checkout c3c0c61636a2f96c0ee50e68ff98bfe933381b8f
 ```
 
 `common/` is gitignored; check out `ism-kicad-library` there (symlink its tree as `common/` if you clone elsewhere). `scripts/` is gitignored; check out `ism-hardware-build-tools` there.
@@ -41,12 +41,17 @@ PYTHONPATH=scripts python3 scripts/build_thumbdrives.py
 
 SATA uses `ISM:ISM_SATA7` from the pinned KiCad library (no vendored `SATA.pretty`).
 
-> Pin note: `216a0a9` is the green tip of [ism-hardware-build-tools#6](https://github.com/international-squirrel-machines/ism-hardware-build-tools/pull/6) (flat-layout storage generators). After Sarah merges #6, prefer the merge commit on `main` if it differs.
+## CI
+
+GitHub Actions on pull requests:
+
+- [`storage-backend.yml`](.github/workflows/storage-backend.yml) — host `storage.backend` conformance
+- [`storage-cad.yml`](.github/workflows/storage-cad.yml) — regenerate each KiCad tree against pinned library + build-tools
+- [`cad-verify.yml`](.github/workflows/cad-verify.yml) / [`device-projects.yml`](.github/workflows/device-projects.yml) — `ism-cad-verifier` as `tools/` with `discover_projects` / `ci_check_project`
+- [`firmware.yml`](.github/workflows/firmware.yml) — Pico UF2 builds for `thumbdrives`, `flash-cards`, `ide`, `nvme`, `scsi`, `sata`
 
 ## Host tests
 
 ```sh
 python -m unittest discover -s storage/backend -v
 ```
-
-GitHub Actions runs backend conformance on pull requests.
