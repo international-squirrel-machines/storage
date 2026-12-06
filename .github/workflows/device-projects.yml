@@ -6,7 +6,25 @@ name: device-projects
 on:
   push:
     branches: [main]
+    paths:
+      - "flash-cards/**"
+      - "thumbdrives/**"
+      - "ide/**"
+      - "nvme/**"
+      - "scsi/**"
+      - "sata/**"
+      - ".github/workflows/device-projects.yml"
+      - "!**/*.md"
   pull_request:
+    paths:
+      - "flash-cards/**"
+      - "thumbdrives/**"
+      - "ide/**"
+      - "nvme/**"
+      - "scsi/**"
+      - "sata/**"
+      - ".github/workflows/device-projects.yml"
+      - "!**/*.md"
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
@@ -45,16 +63,26 @@ jobs:
         run: |
           set -euo pipefail
           git -C scripts rev-parse HEAD | grep -qx "$BUILD_TOOLS_REF"
-          if [[ "${{ github.event_name }}" != "pull_request" ]]; then
-            MATRIX=$(python3 scripts/discover_projects.py --all)
-          else
+          # Split needle so this check cannot match its own workflow text.
+          ! grep -RFn "squirelworks/""international-squirrel-machines" .github/workflows
+          EVENT="${{ github.event_name }}"
+          if [[ "$EVENT" == "pull_request" ]]; then
             BASE="${{ github.event.pull_request.base.sha }}"
             HEAD="${{ github.event.pull_request.head.sha }}"
-            if [[ -z "$BASE" || "$BASE" == "0000000000000000000000000000000000000000" ]]; then
-              MATRIX=$(python3 scripts/discover_projects.py --all)
-            else
-              MATRIX=$(python3 scripts/discover_projects.py --base "$BASE" --head "$HEAD")
-            fi
+          elif [[ "$EVENT" == "merge_group" ]]; then
+            BASE="${{ github.event.merge_group.base_sha }}"
+            HEAD="${{ github.event.merge_group.head_sha }}"
+          elif [[ "$EVENT" == "push" ]]; then
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          else
+            BASE=""
+            HEAD=""
+          fi
+          if [[ -z "$BASE" || -z "$HEAD" || "$BASE" == "0000000000000000000000000000000000000000" ]]; then
+            MATRIX=$(python3 scripts/discover_projects.py --all)
+          else
+            MATRIX=$(python3 scripts/discover_projects.py --base "$BASE" --head "$HEAD")
           fi
           {
             echo "matrix<<EOF"

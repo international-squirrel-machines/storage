@@ -13,8 +13,18 @@ on:
       - "**/*lib-table"
       - "**/fab/**"
       - ".github/workflows/cad-verify.yml"
+      - "!**/*.md"
   push:
     branches: [main]
+    paths:
+      - "**/*.scad"
+      - "**/*.kicad_pro"
+      - "**/*.kicad_sch"
+      - "**/*.kicad_pcb"
+      - "**/*lib-table"
+      - "**/fab/**"
+      - ".github/workflows/cad-verify.yml"
+      - "!**/*.md"
   workflow_dispatch:
     inputs:
       fail_on_warning:
@@ -76,6 +86,8 @@ jobs:
           git -C .deps/library rev-parse HEAD | grep -qx "$LIBRARY_REF"
           git -C scripts rev-parse HEAD | grep -qx "$BUILD_TOOLS_REF"
           git -C tools rev-parse HEAD | grep -qx "$CAD_VERIFIER_REF"
+          # Split needle so this check cannot match its own workflow text.
+          ! grep -RFn "squirelworks/""international-squirrel-machines" .github/workflows
       - name: Install OpenSCAD
         run: |
           set -euxo pipefail
