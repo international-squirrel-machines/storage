@@ -13,7 +13,7 @@ on:
       - "scsi/firmware/**"
       - "sata/firmware/**"
       - ".github/workflows/firmware.yml"
-      - "scripts/discover_storage_ci.py"
+      - ".github/scripts/discover_storage_ci.py"
       - "!**/*.md"
   pull_request:
     paths:
@@ -24,7 +24,7 @@ on:
       - "scsi/firmware/**"
       - "sata/firmware/**"
       - ".github/workflows/firmware.yml"
-      - "scripts/discover_storage_ci.py"
+      - ".github/scripts/discover_storage_ci.py"
       - "!**/*.md"
   workflow_dispatch:
 
@@ -60,9 +60,9 @@ jobs:
             HEAD=""
           fi
           if [[ -z "$BASE" || -z "$HEAD" || "$BASE" == "0000000000000000000000000000000000000000" ]]; then
-            MATRIX=$(python3 scripts/discover_storage_ci.py firmware --all)
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py firmware --all)
           else
-            MATRIX=$(python3 scripts/discover_storage_ci.py firmware --base "$BASE" --head "$HEAD")
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py firmware --base "$BASE" --head "$HEAD")
           fi
           {
             echo "matrix<<EOF"

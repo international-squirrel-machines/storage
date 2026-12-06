@@ -19,7 +19,7 @@ on:
       - "scsi/fab/**"
       - "sata/kicad/**"
       - "sata/fab/**"
-      - "scripts/**"
+      - ".github/scripts/**"
       - ".github/workflows/storage-cad.yml"
       - "!**/*.md"
   pull_request:
@@ -36,7 +36,7 @@ on:
       - "scsi/fab/**"
       - "sata/kicad/**"
       - "sata/fab/**"
-      - "scripts/**"
+      - ".github/scripts/**"
       - ".github/workflows/storage-cad.yml"
       - "!**/*.md"
   merge_group:
@@ -83,9 +83,9 @@ jobs:
             HEAD=""
           fi
           if [[ -z "$BASE" || -z "$HEAD" || "$BASE" == "0000000000000000000000000000000000000000" ]]; then
-            MATRIX=$(python3 scripts/discover_storage_ci.py board --all)
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py board --all)
           else
-            MATRIX=$(python3 scripts/discover_storage_ci.py board --base "$BASE" --head "$HEAD")
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py board --base "$BASE" --head "$HEAD")
           fi
           {
             echo "matrix<<EOF"
