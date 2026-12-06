@@ -1,5 +1,7 @@
 name: device-projects
 
+# Sole path-aware CAD verification after cad-verify collapse (phase d).
+
 # Per-repo rebuild of monorepo device-projects: discover .kicad_pro / .scad and
 # run scripts/ci_check_project.sh (needs tools/cad_verify.py beside scripts/).
 
