@@ -5,41 +5,94 @@ name: Firmware
 on:
   push:
     branches: [main]
+    paths:
+      - "flash-cards/firmware/**"
+      - "thumbdrives/firmware/**"
+      - "ide/firmware/**"
+      - "nvme/firmware/**"
+      - "scsi/firmware/**"
+      - "sata/firmware/**"
+      - ".github/workflows/firmware.yml"
+      - ".github/scripts/discover_storage_ci.py"
+      - "!**/*.md"
   pull_request:
+    paths:
+      - "flash-cards/firmware/**"
+      - "thumbdrives/firmware/**"
+      - "ide/firmware/**"
+      - "nvme/firmware/**"
+      - "scsi/firmware/**"
+      - "sata/firmware/**"
+      - ".github/workflows/firmware.yml"
+      - ".github/scripts/discover_storage_ci.py"
+      - "!**/*.md"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Discover firmware matrix
+        id: set
+        run: |
+          set -euo pipefail
+          # Split needle so this check cannot match its own workflow text.
+          ! grep -RFn "squirelworks/""international-squirrel-machines" .github/workflows
+          EVENT="${{ github.event_name }}"
+          if [[ "$EVENT" == "pull_request" ]]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          elif [[ "$EVENT" == "push" ]]; then
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          else
+            BASE=""
+            HEAD=""
+          fi
+          if [[ -z "$BASE" || -z "$HEAD" || "$BASE" == "0000000000000000000000000000000000000000" ]]; then
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py firmware --all)
+          else
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py firmware --base "$BASE" --head "$HEAD")
+          fi
+          {
+            echo "matrix<<EOF"
+            echo "$MATRIX"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo "Discovered firmware matrix: $MATRIX"
+
   firmware:
+    needs: discover
+    if: needs.discover.outputs.matrix != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - variant: thumbdrives
-            target: ism_thumbdrives
-          - variant: flash-cards
-            target: ism_flash_cards
-          - variant: ide
-            target: ism_ide
-          - variant: nvme
-            target: ism_nvme
-          - variant: scsi
-            target: ism_scsi
-          - variant: sata
-            target: ism_sata
+      matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
     env:
       VARIANT: ${{ matrix.variant }}
       TARGET: ${{ matrix.target }}
       PICO_SDK_PATH: ${{ github.workspace }}/.deps/pico-sdk
     steps:
+      - name: Skip placeholder
+        if: matrix.variant == '__none__'
+        run: echo "No firmware variants to build"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.variant != '__none__'
         with:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.variant != '__none__'
         with:
           persist-credentials: false
           repository: raspberrypi/pico-sdk
@@ -47,12 +100,14 @@ jobs:
           path: .deps/pico-sdk
           submodules: recursive
       - name: Install ARM toolchain
+        if: matrix.variant != '__none__'
         run: |
           sudo apt-get -o Acquire::Retries=3 update
           sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
             gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib ninja-build
           arm-none-eabi-gcc --version
       - name: Build firmware
+        if: matrix.variant != '__none__'
         run: |
           set -euo pipefail
           git rev-parse HEAD
@@ -64,7 +119,7 @@ jobs:
           mkdir -p artifacts
           cp "build/$TARGET.uf2" "artifacts/$TARGET.uf2"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.variant != '__none__' && !cancelled() }}
         with:
           name: ${{ matrix.target }}-firmware
           path: artifacts/${{ matrix.target }}.uf2

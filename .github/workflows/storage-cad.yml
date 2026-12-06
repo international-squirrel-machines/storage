@@ -6,7 +6,39 @@ name: Storage CAD
 on:
   push:
     branches: [main]
+    paths:
+      - "flash-cards/kicad/**"
+      - "flash-cards/fab/**"
+      - "thumbdrives/kicad/**"
+      - "thumbdrives/fab/**"
+      - "ide/kicad/**"
+      - "ide/fab/**"
+      - "nvme/kicad/**"
+      - "nvme/fab/**"
+      - "scsi/kicad/**"
+      - "scsi/fab/**"
+      - "sata/kicad/**"
+      - "sata/fab/**"
+      - ".github/scripts/**"
+      - ".github/workflows/storage-cad.yml"
+      - "!**/*.md"
   pull_request:
+    paths:
+      - "flash-cards/kicad/**"
+      - "flash-cards/fab/**"
+      - "thumbdrives/kicad/**"
+      - "thumbdrives/fab/**"
+      - "ide/kicad/**"
+      - "ide/fab/**"
+      - "nvme/kicad/**"
+      - "nvme/fab/**"
+      - "scsi/kicad/**"
+      - "scsi/fab/**"
+      - "sata/kicad/**"
+      - "sata/fab/**"
+      - ".github/scripts/**"
+      - ".github/workflows/storage-cad.yml"
+      - "!**/*.md"
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
@@ -20,52 +52,84 @@ env:
   KICAD_IMAGE: kicad/kicad@sha256:5716d82aa247abdbe512650eb4e8fce5a4031cbbef0a2c8df83208a69fef87b2
 
 jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.set.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Discover board matrix
+        id: set
+        run: |
+          set -euo pipefail
+          # Split needle so this check cannot match its own workflow text.
+          ! grep -RFn "squirelworks/""international-squirrel-machines" .github/workflows
+          EVENT="${{ github.event_name }}"
+          if [[ "$EVENT" == "pull_request" ]]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          elif [[ "$EVENT" == "merge_group" ]]; then
+            BASE="${{ github.event.merge_group.base_sha }}"
+            HEAD="${{ github.event.merge_group.head_sha }}"
+          elif [[ "$EVENT" == "push" ]]; then
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          else
+            BASE=""
+            HEAD=""
+          fi
+          if [[ -z "$BASE" || -z "$HEAD" || "$BASE" == "0000000000000000000000000000000000000000" ]]; then
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py board --all)
+          else
+            MATRIX=$(python3 .github/scripts/discover_storage_ci.py board --base "$BASE" --head "$HEAD")
+          fi
+          {
+            echo "matrix<<EOF"
+            echo "$MATRIX"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+          echo "Discovered board matrix: $MATRIX"
+
   board:
+    needs: discover
+    if: needs.discover.outputs.matrix != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - variant: flash-cards
-            script: build_flash_cards.py
-            stem: ism-flash-cards
-          - variant: thumbdrives
-            script: build_thumbdrives.py
-            stem: ism-thumbdrives
-          - variant: ide
-            script: build_ide.py
-            stem: ism-ide
-          - variant: nvme
-            script: build_nvme.py
-            stem: ism-nvme
-          - variant: scsi
-            script: build_scsi.py
-            stem: ism-scsi
-          - variant: sata
-            script: build_sata.py
-            stem: ism-sata
+      matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
     env:
       VARIANT: ${{ matrix.variant }}
       SCRIPT: ${{ matrix.script }}
       STEM: ${{ matrix.stem }}
     steps:
+      - name: Skip placeholder
+        if: matrix.variant == '__none__'
+        run: echo "No board variants to build"
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.variant != '__none__'
         with:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.variant != '__none__'
         with:
           repository: international-squirrel-machines/ism-kicad-library
           ref: ${{ env.LIBRARY_REF }}
           path: .deps/library
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.variant != '__none__'
         with:
           repository: international-squirrel-machines/ism-hardware-build-tools
           ref: ${{ env.BUILD_TOOLS_REF }}
           path: scripts
           persist-credentials: false
       - name: Stage pinned shared checkouts
+        if: matrix.variant != '__none__'
         run: |
           set -euo pipefail
           # Relative symlinks so the KiCad container bind-mount at /workspace still resolves.
@@ -84,7 +148,10 @@ jobs:
           test -e scripts/prepare_kicad_symbols.py
           readlink common
           readlink .deps/common
+          # Split needle so this check cannot match its own workflow text.
+          ! grep -RFn "squirelworks/""international-squirrel-machines" .github/workflows
       - name: Regenerate board in pinned KiCad 8.0.9
+        if: matrix.variant != '__none__'
         run: |
           set -euo pipefail
           mkdir -p artifacts
@@ -123,7 +190,7 @@ jobs:
           print("regenerated CPL matches committed board export")
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: ${{ !cancelled() }}
+        if: ${{ matrix.variant != '__none__' && !cancelled() }}
         with:
           name: storage-${{ matrix.variant }}-board
           path: |

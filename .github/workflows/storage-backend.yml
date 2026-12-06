@@ -2,8 +2,16 @@ name: Storage backend
 
 on:
   pull_request:
+    paths:
+      - "storage/backend/**"
+      - ".github/workflows/storage-backend.yml"
+      - "!**/*.md"
   push:
     branches: [main]
+    paths:
+      - "storage/backend/**"
+      - ".github/workflows/storage-backend.yml"
+      - "!**/*.md"
   workflow_dispatch:
 
 permissions:
@@ -18,4 +26,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Run storage backend conformance
-        run: python3 -m unittest discover -s storage/backend -v
+        run: |
+          set -euo pipefail
+          # Split needle so this check cannot match its own workflow text.
+          ! grep -RFn "squirelworks/""international-squirrel-machines" .github/workflows
+          python3 -m unittest discover -s storage/backend -v
